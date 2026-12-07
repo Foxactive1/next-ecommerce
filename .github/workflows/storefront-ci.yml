@@ -1,0 +1,57 @@
+name: Storefront CI
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "**/*.ts"
+      - "**/*.tsx"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "next.config.ts"
+      - ".github/workflows/**"
+  push:
+    branches:
+      - "feature/syncroway-api-integration"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_API_URL: https://api.syncroway.com.br
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.4.1
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm prettier:check
+
+      - name: Build Next.js
+        run: pnpm build
+
+      - name: Preserve resolved lockfile for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resolved-pnpm-lockfile
+          path: pnpm-lock.yaml
+          if-no-files-found: error

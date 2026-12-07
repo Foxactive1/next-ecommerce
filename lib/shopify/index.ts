@@ -154,6 +154,7 @@ function mapProduct(
     categorySlug,
     categoryName,
     rawCategoryId ? `cat-${rawCategoryId}` : "",
+    raw.store_id != null ? `store-id-${String(raw.store_id)}` : "",
     storeName,
     sku,
   ].filter(Boolean);
