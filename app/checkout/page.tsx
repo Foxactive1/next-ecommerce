@@ -196,10 +196,9 @@ export default function CheckoutPage() {
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-sm font-medium">Forma de pagamento</label>
+            <label className="mb-1 block text-sm font-medium">Forma de pagamento (disponível nesta integração)</label>
             <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value as "pix" | "card_online")} className="w-full rounded-md border border-neutral-300 bg-neutral-900 px-3 py-2 text-sm text-white dark:border-neutral-700">
               <option value="pix">Pix</option>
-              <option value="card_online">Cartão online (Asaas)</option>
             </select>
           </div>
           <div>
