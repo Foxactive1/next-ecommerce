@@ -16,7 +16,7 @@ async function CategoryResults({
 }) {
   const [params, resolvedSearchParams] = await Promise.all([
     paramsPromise,
-    searchParamsPromise ?? Promise.resolve({}),
+    searchParamsPromise ?? Promise.resolve({} as { [key: string]: string | string[] | undefined }),
   ]);
 
   const sort =
