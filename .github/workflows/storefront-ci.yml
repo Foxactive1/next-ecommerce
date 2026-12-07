@@ -9,18 +9,67 @@ on:
       - "package.json"
       - "pnpm-lock.yaml"
       - "next.config.ts"
+      - ".prettierrc.json"
+      - ".prettierignore"
       - ".github/workflows/**"
   push:
     branches:
       - main
       - "feature/syncroway-api-integration"
+      - "fix/storefront-ci-independent-build"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
+  autoformat:
+    name: Apply formatting and synchronize lockfile
+    if: github.event_name == 'push' && github.ref == 'refs/heads/fix/storefront-ci-independent-build' && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.4.1
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install and resolve dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Format repository
+        run: pnpm format:write
+
+      - name: Regenerate lockfile
+        run: pnpm install --lockfile-only --no-frozen-lockfile
+
+      - name: Commit formatting and lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No generated changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: format storefront and synchronize pnpm lockfile"
+          git push
+
   formatting:
-    name: Formatting check
+    name: Formatting and type checks
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -40,13 +89,17 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Check formatting
-        run: pnpm prettier:check
+        run: pnpm format:check
+
+      - name: TypeScript validation
+        run: pnpm typecheck
 
   build:
     name: Next.js production build
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -68,15 +121,7 @@ jobs:
           cache: pnpm
 
       - name: Install dependencies
-        run: pnpm install --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Build Next.js
         run: pnpm build
-
-      - name: Preserve resolved lockfile for review
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: resolved-pnpm-lockfile
-          path: pnpm-lock.yaml
-          if-no-files-found: error
