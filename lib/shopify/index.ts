@@ -297,10 +297,9 @@ export async function getProducts({
   cacheTag(TAGS.products);
   cacheLife("days");
 
-  const [{ byId }, productsPayload, servicesPayload] = await Promise.all([
+  const [{ byId }, productsPayload] = await Promise.all([
     fetchCategoriesMap(),
     syncrowayFetch<unknown>("/api/products"),
-    syncrowayFetch<unknown>("/api/services"),
   ]);
 
   const rawProducts = extractList<Record<string, unknown>>(productsPayload, [
@@ -308,16 +307,9 @@ export async function getProducts({
     "items",
     "results",
   ]);
-  const rawServices = extractList<Record<string, unknown>>(servicesPayload, [
-    "services",
-    "items",
-    "results",
-  ]);
 
-  let products = [
-    ...rawProducts.map((item) => mapProduct(item, byId, "product")),
-    ...rawServices.map((item) => mapProduct(item, byId, "service")),
-  ];
+  // Serviços usam o fluxo de agendamento e nunca entram no carrinho de produtos.
+  let products = rawProducts.map((item) => mapProduct(item, byId, "product"));
 
   if (query && query.trim().length > 0) {
     const q = query.trim().toLowerCase();
