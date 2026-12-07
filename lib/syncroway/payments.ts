@@ -7,7 +7,7 @@ import {
 } from "lib/syncroway/auth";
 
 const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL || "https://syncroway.onrender.com"
+  process.env.NEXT_PUBLIC_API_URL || "https://api.syncroway.com.br"
 ).replace(/\/+$/, "");
 
 export interface CheckoutOrderSummary {
