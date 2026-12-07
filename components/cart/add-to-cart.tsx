@@ -5,7 +5,6 @@ import clsx from "clsx";
 import { addItem } from "components/cart/actions";
 import { Product, ProductVariant } from "lib/shopify/types";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { useTransition } from "react";
 import { useCart } from "./cart-context";
 
@@ -31,9 +30,9 @@ export function AddToCart({ product }: { product: Product }) {
 
   if (isService) {
     return (
-      <Link href={`/services/${product.handle}`} className={clsx(buttonClasses, "text-center")}>
-        Consultar serviço e agendar
-      </Link>
+      <button type="button" disabled className={clsx(buttonClasses, "cursor-not-allowed opacity-70")}>
+        Serviço — contratação por agendamento
+      </button>
     );
   }
 
