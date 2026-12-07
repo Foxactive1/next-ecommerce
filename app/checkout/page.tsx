@@ -14,7 +14,7 @@ import {
   submitCheckout,
 } from "lib/syncroway/payments";
 import Link from "next/link";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, startTransition, useEffect, useState } from "react";
 
 interface ActiveCharge {
   orderId: number;
@@ -57,10 +57,10 @@ export default function CheckoutPage() {
   const lines = cart?.lines ?? [];
 
   const clearLocalCart = async () => {
-    for (const line of lines) {
-      updateCartItem(line.merchandise.id, "delete");
-      await removeItem(null, line.merchandise.id);
-    }
+    startTransition(() => {
+      for (const line of lines) updateCartItem(line.merchandise.id, "delete");
+    });
+    for (const line of lines) await removeItem(null, line.merchandise.id);
   };
 
   const handleSubmit = async (event: FormEvent) => {
