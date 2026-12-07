@@ -10,6 +10,7 @@ import { useCart } from "./cart-context";
 
 export function AddToCart({ product }: { product: Product }) {
   const { variants, availableForSale } = product;
+  const isService = product.tags?.includes("service") ?? false;
   const { addCartItem } = useCart();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -26,6 +27,15 @@ export function AddToCart({ product }: { product: Product }) {
 
   const buttonClasses =
     "relative flex w-full items-center justify-center rounded-full bg-blue-600 p-4 tracking-wide text-white";
+
+  if (isService) {
+    return (
+      <button type="button" disabled className={clsx(buttonClasses, "cursor-not-allowed opacity-70")}>
+        Serviço — contratação por agendamento
+      </button>
+    );
+  }
+
   const disabledClasses = "cursor-not-allowed opacity-60 hover:opacity-60";
 
   if (!availableForSale) {

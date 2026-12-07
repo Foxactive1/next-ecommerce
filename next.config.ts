@@ -7,14 +7,9 @@ const nextConfig: NextConfig = {
     inlineCss: true,
   },
   images: {
-    formats: ["image/avif", "image/webp"],
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "cdn.shopify.com",
-        pathname: "/s/files/**",
-      },
-    ],
+    // URLs de imagem são fornecidas pelo catálogo SyncroWay e podem vir de CDN externa.
+    // O browser carrega a URL original; não há dependência de domínio Shopify.
+    unoptimized: true,
   },
 };
 
