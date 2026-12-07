@@ -188,7 +188,7 @@ export default function CheckoutPage() {
         ) : null}
         <div>
           <label className="mb-1 block text-sm font-medium">CPF ou CNPJ (obrigatório na primeira cobrança)</label>
-          <input required={!getAccessToken()} inputMode="numeric" autoComplete="off" value={cpfCnpj} onChange={(e) => setCpfCnpj(e.target.value)} placeholder="000.000.000-00" className="w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-700" />
+          <input required inputMode="numeric" autoComplete="off" value={cpfCnpj} onChange={(e) => setCpfCnpj(e.target.value)} placeholder="000.000.000-00" className="w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-700" />
         </div>
         <div>
           <label className="mb-1 block text-sm font-medium">Endereço de entrega</label>
