@@ -5,45 +5,25 @@ import { getCollectionProducts } from "lib/shopify";
 import { Suspense } from "react";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
-type RouteParams = Promise<{ collection: string }>;
 
-async function CategoryResults({
-  paramsPromise,
-  searchParamsPromise,
-}: {
-  paramsPromise: RouteParams;
-  searchParamsPromise?: SearchParams;
-}) {
-  const [params, resolvedSearchParams] = await Promise.all([
-    paramsPromise,
-    searchParamsPromise ?? Promise.resolve({}),
-  ]);
-
+async function SearchResults({ searchParamsPromise }: { searchParamsPromise?: SearchParams }) {
+  const resolvedSearchParams = searchParamsPromise ? await searchParamsPromise : {};
   const sort =
     typeof resolvedSearchParams.sort === "string" ? resolvedSearchParams.sort : undefined;
 
   const { sortKey, reverse } = sorting.find((item) => item.slug === sort) || defaultSort;
+  const products = await getCollectionProducts({ collection: "", sortKey, reverse });
 
-  const products = await getCollectionProducts({
-    collection: params.collection,
-    sortKey,
-    reverse,
-  });
-
-  return (
-    <>
-      {products.length === 0 ? (
-        <p className="py-3 text-lg">No products found in this collection</p>
-      ) : (
-        <Grid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-          <ProductGridItems products={products} />
-        </Grid>
-      )}
-    </>
+  return products.length === 0 ? (
+    <p className="py-3 text-lg">No products found</p>
+  ) : (
+    <Grid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+      <ProductGridItems products={products} />
+    </Grid>
   );
 }
 
-export default function CategoryPage(props: { params: RouteParams; searchParams?: SearchParams }) {
+export default function SearchPage(props: { searchParams?: SearchParams }) {
   return (
     <Suspense
       fallback={
@@ -57,7 +37,7 @@ export default function CategoryPage(props: { params: RouteParams; searchParams?
         </Grid>
       }
     >
-      <CategoryResults paramsPromise={props.params} searchParamsPromise={props.searchParams} />
+      <SearchResults searchParamsPromise={props.searchParams} />
     </Suspense>
   );
 }
