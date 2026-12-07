@@ -5,11 +5,13 @@ import clsx from "clsx";
 import { addItem } from "components/cart/actions";
 import { Product, ProductVariant } from "lib/shopify/types";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { useTransition } from "react";
 import { useCart } from "./cart-context";
 
 export function AddToCart({ product }: { product: Product }) {
   const { variants, availableForSale } = product;
+  const isService = product.tags?.includes("service") ?? false;
   const { addCartItem } = useCart();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -26,6 +28,15 @@ export function AddToCart({ product }: { product: Product }) {
 
   const buttonClasses =
     "relative flex w-full items-center justify-center rounded-full bg-blue-600 p-4 tracking-wide text-white";
+
+  if (isService) {
+    return (
+      <Link href={`/services/${product.handle}`} className={clsx(buttonClasses, "text-center")}>
+        Consultar serviço e agendar
+      </Link>
+    );
+  }
+
   const disabledClasses = "cursor-not-allowed opacity-60 hover:opacity-60";
 
   if (!availableForSale) {
