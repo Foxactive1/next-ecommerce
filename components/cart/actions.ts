@@ -23,7 +23,7 @@ export async function addItem(
   try {
     await addToCart([{ merchandiseId: selectedVariantId, quantity: 1 }]);
     revalidateTag(TAGS.cart, "seconds");
-  } catch (e) {
+  } catch {
     return "Error adding item to cart";
   }
 }
@@ -49,7 +49,7 @@ export async function removeItem(
     } else {
       return "Item not found in cart";
     }
-  } catch (e) {
+  } catch {
     return "Error removing item from cart";
   }
 }
@@ -75,7 +75,7 @@ export async function updateItemQuantity(
     );
 
     if (lineItem && lineItem.id) {
-      if (quantity === 0) {
+      if (quantity <= 0) {
         await removeFromCart([lineItem.id]);
       } else {
         await updateCart([
@@ -91,7 +91,7 @@ export async function updateItemQuantity(
     }
 
     revalidateTag(TAGS.cart, "seconds");
-  } catch (e) {
+  } catch {
     return "Error updating item quantity";
   }
 }

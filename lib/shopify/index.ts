@@ -1,11 +1,14 @@
 import { TAGS } from "lib/constants";
 import { cacheLife, cacheTag, revalidateTag } from "next/cache";
+import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { Cart, Collection, Menu, Page, Product } from "./types";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || "https://api.syncroway.com.br"
 ).replace(/\/+$/, "");
+
+const CART_COOKIE = "sw_cart";
 
 export interface SyncroWayCategory {
   id: number;
@@ -461,30 +464,175 @@ export async function getPages(): Promise<Page[]> {
   return getServices();
 }
 
+// ─── Carrinho Persistente em Cookie ──────────────────────────────────────────
+
+function buildCartFromLines(lines: Cart["lines"]): Cart {
+  const totalQuantity = lines.reduce((sum, item) => sum + item.quantity, 0);
+  const totalAmount = lines.reduce(
+    (sum, item) => sum + Number(item.cost.totalAmount.amount),
+    0
+  );
+
+  return {
+    id: "local-syncroway-cart",
+    checkoutUrl: "/checkout",
+    totalQuantity,
+    lines,
+    cost: {
+      subtotalAmount: { amount: totalAmount.toFixed(2), currencyCode: "BRL" },
+      totalAmount: { amount: totalAmount.toFixed(2), currencyCode: "BRL" },
+      totalTaxAmount: { amount: "0.00", currencyCode: "BRL" },
+    },
+  };
+}
+
+async function readCookieCart(): Promise<Cart> {
+  const cookieStore = await cookies();
+  const raw = cookieStore.get(CART_COOKIE)?.value;
+  if (!raw) {
+    return buildCartFromLines([]);
+  }
+  try {
+    const parsed = JSON.parse(raw) as Cart["lines"];
+    return buildCartFromLines(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return buildCartFromLines([]);
+  }
+}
+
+async function writeCookieCart(lines: Cart["lines"]): Promise<Cart> {
+  const cookieStore = await cookies();
+  cookieStore.set(CART_COOKIE, JSON.stringify(lines), {
+    path: "/",
+    httpOnly: true,
+    sameSite: "lax",
+    maxAge: 60 * 60 * 24 * 7,
+  });
+  return buildCartFromLines(lines);
+}
+
 export async function createCart(): Promise<Cart | undefined> {
-  return undefined;
-}
-
-export async function addToCart(
-  _lines: { merchandiseId: string; quantity: number }[]
-): Promise<Cart | undefined> {
-  return undefined;
-}
-
-export async function removeFromCart(
-  _lineIds: string[]
-): Promise<Cart | undefined> {
-  return undefined;
-}
-
-export async function updateCart(
-  _lines: { id: string; merchandiseId: string; quantity: number }[]
-): Promise<Cart | undefined> {
-  return undefined;
+  return readCookieCart();
 }
 
 export async function getCart(): Promise<Cart | undefined> {
-  return undefined;
+  return readCookieCart();
+}
+
+export async function addToCart(
+  lines: { merchandiseId: string; quantity: number }[]
+): Promise<Cart | undefined> {
+  const current = await readCookieCart();
+  const products = await getProducts({});
+  const nextLines = [...current.lines];
+
+  for (const line of lines) {
+    const product = products.find(
+      (p) =>
+        p.variants.some((v) => v.id === line.merchandiseId) ||
+        `${p.id}-default` === line.merchandiseId ||
+        p.id === line.merchandiseId
+    );
+    if (!product) continue;
+
+    const variant =
+      product.variants.find((v) => v.id === line.merchandiseId) ||
+      product.variants[0];
+    if (!variant) continue;
+
+    const existingIdx = nextLines.findIndex(
+      (item) => item.merchandise.id === variant.id
+    );
+
+    if (existingIdx >= 0) {
+      const existing = nextLines[existingIdx]!;
+      const newQty = existing.quantity + line.quantity;
+      const unitPrice = Number(variant.price.amount);
+      nextLines[existingIdx] = {
+        ...existing,
+        quantity: newQty,
+        cost: {
+          totalAmount: {
+            amount: (unitPrice * newQty).toFixed(2),
+            currencyCode: "BRL",
+          },
+        },
+      };
+    } else {
+      const unitPrice = Number(variant.price.amount);
+      nextLines.push({
+        id: `${variant.id}-line`,
+        quantity: line.quantity,
+        cost: {
+          totalAmount: {
+            amount: (unitPrice * line.quantity).toFixed(2),
+            currencyCode: "BRL",
+          },
+        },
+        merchandise: {
+          id: variant.id,
+          title: variant.title,
+          selectedOptions: variant.selectedOptions,
+          product: {
+            id: product.id,
+            handle: product.handle,
+            title: product.title,
+            featuredImage: product.featuredImage,
+          },
+        },
+      });
+    }
+  }
+
+  return writeCookieCart(nextLines);
+}
+
+export async function updateCart(
+  lines: { id: string; merchandiseId: string; quantity: number }[]
+): Promise<Cart | undefined> {
+  const current = await readCookieCart();
+  let nextLines = [...current.lines];
+
+  for (const line of lines) {
+    if (line.quantity <= 0) {
+      nextLines = nextLines.filter(
+        (item) =>
+          item.id !== line.id && item.merchandise.id !== line.merchandiseId
+      );
+    } else {
+      nextLines = nextLines.map((item) => {
+        if (item.id !== line.id && item.merchandise.id !== line.merchandiseId) {
+          return item;
+        }
+        const unitPrice =
+          Number(item.cost.totalAmount.amount) / Math.max(item.quantity, 1);
+        return {
+          ...item,
+          quantity: line.quantity,
+          cost: {
+            totalAmount: {
+              amount: (unitPrice * line.quantity).toFixed(2),
+              currencyCode: "BRL",
+            },
+          },
+        };
+      });
+    }
+  }
+
+  return writeCookieCart(nextLines);
+}
+
+export async function removeFromCart(
+  lineIds: string[]
+): Promise<Cart | undefined> {
+  const current = await readCookieCart();
+  const nextLines = current.lines.filter(
+    (item) =>
+      !lineIds.includes(item.id || "") &&
+      !lineIds.includes(item.merchandise.id)
+  );
+  return writeCookieCart(nextLines);
 }
 
 export async function revalidate(req: NextRequest): Promise<NextResponse> {

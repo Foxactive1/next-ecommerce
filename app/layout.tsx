@@ -22,24 +22,24 @@ export const metadata = {
   },
 };
 
-export default async function RootLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  const cart = getCart();
+export default function RootLayout({ children }: { children: ReactNode }) {
+  const cartPromise = getCart();
 
   return (
-    <html lang="en" className={GeistSans.variable}>
+    <html lang="pt-BR" className={GeistSans.variable}>
       <body className="bg-neutral-50 text-black selection:bg-teal-300 dark:bg-neutral-900 dark:text-white dark:selection:bg-pink-500 dark:selection:text-white">
-        <CartProvider cartPromise={cart}>
+        <CartProvider cartPromise={cartPromise}>
           <Suspense fallback={null}>
             <Navbar />
           </Suspense>
           <main>
-            <Suspense fallback={children}>{children}</Suspense>
-            <Toaster closeButton />
-            <WelcomeToast />
+            <Suspense fallback={null}>{children}</Suspense>
+            <Suspense fallback={null}>
+              <Toaster closeButton />
+            </Suspense>
+            <Suspense fallback={null}>
+              <WelcomeToast />
+            </Suspense>
           </main>
         </CartProvider>
       </body>
