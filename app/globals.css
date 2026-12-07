@@ -13,9 +13,99 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+/* SyncroWay storefront brand system */
+:root {
+  color-scheme: light;
+  --sw-brand: #321078;
+  --sw-brand-deep: #21084f;
+  --sw-brand-bright: #6b35c8;
+  --sw-accent: #b7ff65;
+  --sw-ink: #241244;
+  --sw-muted: #716783;
+  --sw-surface: #ffffff;
+  --sw-surface-soft: #f7f4fd;
+  --sw-border: #e9e2f4;
+  --sw-focus: rgba(107, 53, 200, 0.3);
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+html body.bg-neutral-50 {
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(107, 53, 200, 0.055), transparent 42%),
+    #faf9fc;
+  color: var(--sw-ink);
+}
+
+html body.text-black {
+  color: var(--sw-ink);
+}
+
+body {
+  min-height: 100vh;
+  font-feature-settings: "ss01" on;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  color: var(--sw-brand-deep);
+  background: var(--sw-accent);
+}
+
+a {
+  text-underline-offset: 4px;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+
+a:hover {
+  color: var(--sw-brand-bright);
+}
+
+button,
+input,
+select,
+textarea {
+  accent-color: var(--sw-brand-bright);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--sw-focus);
+  outline-offset: 3px;
+}
+
+button[class*="bg-blue"],
+button[class*="bg-teal"],
+button[class*="bg-pink"] {
+  background-color: var(--sw-brand) !important;
+}
+
+button[class*="bg-blue"]:hover,
+button[class*="bg-teal"]:hover,
+button[class*="bg-pink"]:hover {
+  background-color: var(--sw-brand-bright) !important;
+}
+
+.sw-brand-accent {
+  color: var(--sw-brand-deep);
+  background: var(--sw-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
@@ -23,10 +113,4 @@
   img[loading="lazy"] {
     clip-path: inset(0.6px);
   }
-}
-
-a,
-input,
-button {
-  @apply focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-50 focus-visible:outline-hidden dark:focus-visible:ring-neutral-600 dark:focus-visible:ring-offset-neutral-900;
 }
