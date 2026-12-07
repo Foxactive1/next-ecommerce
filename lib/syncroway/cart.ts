@@ -1,8 +1,9 @@
 import { getAccessToken } from "lib/syncroway/auth";
 
-const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL || "https://api.syncroway.com.br"
-).replace(/\/+$/, "");
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "https://api.syncroway.com.br").replace(
+  /\/+$/,
+  "",
+);
 
 type LocalCartLine = {
   quantity: number;
@@ -34,7 +35,9 @@ async function request<T>(path: string, token: string, init: RequestInit = {}): 
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(body?.error || body?.message || "Falha na API SyncroWay (" + response.status + ")");
+    throw new Error(
+      body?.error || body?.message || "Falha na API SyncroWay (" + response.status + ")",
+    );
   }
   return body as T;
 }
@@ -51,14 +54,20 @@ function normalizeLines(lines: LocalCartLine[]) {
     }
     const storeTag = line.merchandise.product.tags?.find((tag) => tag.startsWith("store-id-"));
     if (!storeTag) {
-      throw new Error("Não foi possível identificar a loja de " + line.merchandise.product.title + ". Atualize o catálogo e tente novamente.");
+      throw new Error(
+        "Não foi possível identificar a loja de " +
+          line.merchandise.product.title +
+          ". Atualize o catálogo e tente novamente.",
+      );
     }
     storeIds.add(storeTag.slice("store-id-".length));
     return { product_id: productId, quantity: line.quantity };
   });
 
   if (storeIds.size > 1) {
-    throw new Error("A SyncroWay permite um estabelecimento por carrinho. Remova os produtos de outras lojas antes de continuar.");
+    throw new Error(
+      "A SyncroWay permite um estabelecimento por carrinho. Remova os produtos de outras lojas antes de continuar.",
+    );
   }
   return normalized;
 }
@@ -87,7 +96,10 @@ async function addBackendItems(items: { product_id: number; quantity: number }[]
  * Valida IDs, quantidades e loja antes de modificar o carrinho remoto.
  * Se a substituição falhar, tenta restaurar os itens anteriores.
  */
-export async function syncCartToBackend(lines: LocalCartLine[], suppliedToken?: string): Promise<void> {
+export async function syncCartToBackend(
+  lines: LocalCartLine[],
+  suppliedToken?: string,
+): Promise<void> {
   const token = suppliedToken?.trim() || getAccessToken();
   if (!token) throw new Error("Faça login para sincronizar o carrinho com a SyncroWay.");
 
@@ -96,16 +108,18 @@ export async function syncCartToBackend(lines: LocalCartLine[], suppliedToken?: 
   const currentItems = currentCart.items || [];
 
   if (currentItems.some((item) => item.service_id || !item.product_id)) {
-    throw new Error("Seu carrinho da SyncroWay contém serviços. Serviços devem ser contratados pelo fluxo de agendamento.");
+    throw new Error(
+      "Seu carrinho da SyncroWay contém serviços. Serviços devem ser contratados pelo fluxo de agendamento.",
+    );
   }
 
   const sameCart =
     currentItems.length === desiredItems.length &&
     desiredItems.every((desired) =>
-      currentItems.some((current) =>
-        current.product_id === desired.product_id &&
-        current.quantity === desired.quantity
-      )
+      currentItems.some(
+        (current) =>
+          current.product_id === desired.product_id && current.quantity === desired.quantity,
+      ),
     );
   if (sameCart) return;
 
@@ -121,10 +135,12 @@ export async function syncCartToBackend(lines: LocalCartLine[], suppliedToken?: 
           product_id: Number(item.product_id),
           quantity: item.quantity,
         })),
-        token
+        token,
       );
     } catch {
-      throw new Error("Não foi possível sincronizar o carrinho e a restauração automática também falhou. Confira o carrinho antes de tentar novamente.");
+      throw new Error(
+        "Não foi possível sincronizar o carrinho e a restauração automática também falhou. Confira o carrinho antes de tentar novamente.",
+      );
     }
     throw error;
   }

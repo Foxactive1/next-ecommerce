@@ -7,8 +7,6 @@ type Route = {
   lastModified: string;
 };
 
-export const dynamic = "force-dynamic";
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routesMap = [""].map((route) => ({
     url: `${baseUrl}${route}`,
@@ -39,9 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let fetchedRoutes: Route[] = [];
 
   try {
-    fetchedRoutes = (
-      await Promise.all([collectionsPromise, productsPromise, pagesPromise])
-    ).flat();
+    fetchedRoutes = (await Promise.all([collectionsPromise, productsPromise, pagesPromise])).flat();
   } catch (error) {
     throw JSON.stringify(error, null, 2);
   }

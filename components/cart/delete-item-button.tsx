@@ -11,10 +11,7 @@ export function DeleteItemButton({
   optimisticUpdate,
 }: {
   item: CartItem;
-  optimisticUpdate: (
-    merchandiseId: string,
-    updateType: "plus" | "minus" | "delete",
-  ) => void;
+  optimisticUpdate: (merchandiseId: string, updateType: "plus" | "minus" | "delete") => void;
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();

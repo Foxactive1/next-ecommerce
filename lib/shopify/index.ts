@@ -4,9 +4,10 @@ import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { Cart, Collection, Menu, Page, Product } from "./types";
 
-const API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_URL || "https://api.syncroway.com.br"
-).replace(/\/+$/, "");
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "https://api.syncroway.com.br").replace(
+  /\/+$/,
+  "",
+);
 
 const CART_COOKIE = "sw_cart";
 
@@ -61,10 +62,7 @@ function slugify(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-export async function syncrowayFetch<T>(
-  path: string,
-  init?: RequestInit
-): Promise<T | null> {
+export async function syncrowayFetch<T>(path: string, init?: RequestInit): Promise<T | null> {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
   const url = `${API_BASE_URL}${cleanPath}`;
 
@@ -84,9 +82,7 @@ export async function syncrowayFetch<T>(
 
     if (!res.ok) {
       const errorBody = await res.text();
-      console.error(
-        `SyncroWay API error [${res.status}] on ${url}: ${errorBody}`
-      );
+      console.error(`SyncroWay API error [${res.status}] on ${url}: ${errorBody}`);
       return null;
     }
 
@@ -100,17 +96,14 @@ export async function syncrowayFetch<T>(
 function mapProduct(
   raw: Record<string, unknown>,
   categoriesById: Map<string, SyncroWayCategory>,
-  kindLabel: "product" | "service" = "product"
+  kindLabel: "product" | "service" = "product",
 ): Product {
   const id = String(raw.id ?? raw.uuid ?? raw.slug ?? crypto.randomUUID());
   const title = String(raw.name ?? raw.title ?? raw.nome ?? "Item SyncroWay");
   const sku = raw.sku ? String(raw.sku) : id;
   const handle = String(raw.handle ?? raw.slug ?? `${slugify(title)}-${id}`);
-  const description = String(
-    raw.description ?? raw.descricao ?? raw.summary ?? ""
-  );
-  const rawPrice =
-    raw.price ?? raw.preco ?? raw.amount ?? raw.unit_price ?? "0.00";
+  const description = String(raw.description ?? raw.descricao ?? raw.summary ?? "");
+  const rawPrice = raw.price ?? raw.preco ?? raw.amount ?? raw.unit_price ?? "0.00";
   const amount = Number(String(rawPrice).replace(",", "."));
   const formattedAmount = Number.isFinite(amount) ? amount.toFixed(2) : "0.00";
   const currencyCode = String(raw.currency ?? raw.currency_code ?? "BRL");
@@ -143,9 +136,7 @@ function mapProduct(
 
   const storeName = raw.store_name ? String(raw.store_name) : "";
   const rawCategoryId = raw.category_id != null ? String(raw.category_id) : "";
-  const matchedCategory = rawCategoryId
-    ? categoriesById.get(rawCategoryId)
-    : undefined;
+  const matchedCategory = rawCategoryId ? categoriesById.get(rawCategoryId) : undefined;
 
   const categorySlug = matchedCategory?.slug || "";
   const categoryName = matchedCategory?.name || "";
@@ -165,12 +156,8 @@ function mapProduct(
     availableForSale: available,
     title,
     description,
-    descriptionHtml: String(
-      raw.descriptionHtml ?? raw.description_html ?? description
-    ),
-    options: Array.isArray(raw.options)
-      ? (raw.options as Product["options"])
-      : [],
+    descriptionHtml: String(raw.descriptionHtml ?? raw.description_html ?? description),
+    options: Array.isArray(raw.options) ? (raw.options as Product["options"]) : [],
     priceRange: {
       minVariantPrice: { amount: formattedAmount, currencyCode },
       maxVariantPrice: { amount: formattedAmount, currencyCode },
@@ -180,9 +167,7 @@ function mapProduct(
         id: `${id}-default`,
         title: storeName || "Padrão",
         availableForSale: available,
-        selectedOptions: storeName
-          ? [{ name: "Loja", value: storeName }]
-          : [],
+        selectedOptions: storeName ? [{ name: "Loja", value: storeName }] : [],
         price: {
           amount: formattedAmount,
           currencyCode,
@@ -201,9 +186,7 @@ function mapProduct(
       description: String(raw.seoDescription ?? description),
     },
     tags,
-    updatedAt: String(
-      raw.updatedAt ?? raw.updated_at ?? "2026-01-01T00:00:00.000Z"
-    ),
+    updatedAt: String(raw.updatedAt ?? raw.updated_at ?? "2026-01-01T00:00:00.000Z"),
   };
 }
 
@@ -229,9 +212,7 @@ function mapCategoryToCollection(raw: SyncroWayCategory): Collection {
 function mapServiceToPage(raw: Record<string, unknown>): Page {
   const title = String(raw.title ?? raw.name ?? raw.nome ?? "Serviço");
   const handle = String(raw.handle ?? raw.slug ?? slugify(title));
-  const body = String(
-    raw.description ?? raw.descricao ?? raw.body ?? raw.content ?? ""
-  );
+  const body = String(raw.description ?? raw.descricao ?? raw.body ?? raw.content ?? "");
 
   return {
     id: String(raw.id ?? handle),
@@ -243,12 +224,8 @@ function mapServiceToPage(raw: Record<string, unknown>): Page {
       title,
       description: body.slice(0, 160),
     },
-    createdAt: String(
-      raw.createdAt ?? raw.created_at ?? "2026-01-01T00:00:00.000Z"
-    ),
-    updatedAt: String(
-      raw.updatedAt ?? raw.updated_at ?? "2026-01-01T00:00:00.000Z"
-    ),
+    createdAt: String(raw.createdAt ?? raw.created_at ?? "2026-01-01T00:00:00.000Z"),
+    updatedAt: String(raw.updatedAt ?? raw.updated_at ?? "2026-01-01T00:00:00.000Z"),
   };
 }
 
@@ -278,11 +255,7 @@ export async function getStores(): Promise<SyncroWayStore[]> {
   cacheLife("days");
 
   const payload = await syncrowayFetch<unknown>("/api/stores");
-  return extractList<SyncroWayStore>(payload, [
-    "stores",
-    "items",
-    "results",
-  ]);
+  return extractList<SyncroWayStore>(payload, ["stores", "items", "results"]);
 }
 
 export async function getProducts({
@@ -318,15 +291,14 @@ export async function getProducts({
       (p) =>
         p.title.toLowerCase().includes(q) ||
         p.description.toLowerCase().includes(q) ||
-        p.tags.some((t) => t.toLowerCase().includes(q))
+        p.tags.some((t) => t.toLowerCase().includes(q)),
     );
   }
 
   if (sortKey === "PRICE") {
     products.sort(
       (a, b) =>
-        Number(a.priceRange.minVariantPrice.amount) -
-        Number(b.priceRange.minVariantPrice.amount)
+        Number(a.priceRange.minVariantPrice.amount) - Number(b.priceRange.minVariantPrice.amount),
     );
   } else if (sortKey === "CREATED_AT" || sortKey === "CREATED") {
     products.sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
@@ -348,9 +320,7 @@ export async function getProduct(handle: string): Promise<Product | undefined> {
   return products.find((p) => p.handle === handle || p.id === handle);
 }
 
-export async function getProductRecommendations(
-  productId: string
-): Promise<Product[]> {
+export async function getProductRecommendations(productId: string): Promise<Product[]> {
   "use cache";
   cacheTag(TAGS.products);
   cacheLife("days");
@@ -381,9 +351,7 @@ export async function getCollections(): Promise<Collection[]> {
   return [allCollection, ...mapped];
 }
 
-export async function getCollection(
-  handle: string
-): Promise<Collection | undefined> {
+export async function getCollection(handle: string): Promise<Collection | undefined> {
   "use cache";
   cacheTag(TAGS.collections);
   cacheLife("days");
@@ -412,9 +380,7 @@ export async function getCollectionProducts({
 
   const target = collection.toLowerCase();
   return products.filter((p) =>
-    p.tags.some(
-      (tag) => slugify(tag) === target || tag.toLowerCase() === target
-    )
+    p.tags.some((tag) => slugify(tag) === target || tag.toLowerCase() === target),
   );
 }
 
@@ -461,10 +427,7 @@ export async function getPages(): Promise<Page[]> {
 
 function buildCartFromLines(lines: Cart["lines"]): Cart {
   const totalQuantity = lines.reduce((sum, item) => sum + item.quantity, 0);
-  const totalAmount = lines.reduce(
-    (sum, item) => sum + Number(item.cost.totalAmount.amount),
-    0
-  );
+  const totalAmount = lines.reduce((sum, item) => sum + Number(item.cost.totalAmount.amount), 0);
 
   return {
     id: "local-syncroway-cart",
@@ -513,7 +476,7 @@ export async function getCart(): Promise<Cart | undefined> {
 }
 
 export async function addToCart(
-  lines: { merchandiseId: string; quantity: number }[]
+  lines: { merchandiseId: string; quantity: number }[],
 ): Promise<Cart | undefined> {
   const current = await readCookieCart();
   const products = await getProducts({});
@@ -524,18 +487,15 @@ export async function addToCart(
       (p) =>
         p.variants.some((v) => v.id === line.merchandiseId) ||
         `${p.id}-default` === line.merchandiseId ||
-        p.id === line.merchandiseId
+        p.id === line.merchandiseId,
     );
     if (!product) continue;
 
     const variant =
-      product.variants.find((v) => v.id === line.merchandiseId) ||
-      product.variants[0];
+      product.variants.find((v) => v.id === line.merchandiseId) || product.variants[0];
     if (!variant) continue;
 
-    const existingIdx = nextLines.findIndex(
-      (item) => item.merchandise.id === variant.id
-    );
+    const existingIdx = nextLines.findIndex((item) => item.merchandise.id === variant.id);
 
     if (existingIdx >= 0) {
       const existing = nextLines[existingIdx]!;
@@ -581,7 +541,7 @@ export async function addToCart(
 }
 
 export async function updateCart(
-  lines: { id: string; merchandiseId: string; quantity: number }[]
+  lines: { id: string; merchandiseId: string; quantity: number }[],
 ): Promise<Cart | undefined> {
   const current = await readCookieCart();
   let nextLines = [...current.lines];
@@ -589,16 +549,14 @@ export async function updateCart(
   for (const line of lines) {
     if (line.quantity <= 0) {
       nextLines = nextLines.filter(
-        (item) =>
-          item.id !== line.id && item.merchandise.id !== line.merchandiseId
+        (item) => item.id !== line.id && item.merchandise.id !== line.merchandiseId,
       );
     } else {
       nextLines = nextLines.map((item) => {
         if (item.id !== line.id && item.merchandise.id !== line.merchandiseId) {
           return item;
         }
-        const unitPrice =
-          Number(item.cost.totalAmount.amount) / Math.max(item.quantity, 1);
+        const unitPrice = Number(item.cost.totalAmount.amount) / Math.max(item.quantity, 1);
         return {
           ...item,
           quantity: line.quantity,
@@ -616,14 +574,10 @@ export async function updateCart(
   return writeCookieCart(nextLines);
 }
 
-export async function removeFromCart(
-  lineIds: string[]
-): Promise<Cart | undefined> {
+export async function removeFromCart(lineIds: string[]): Promise<Cart | undefined> {
   const current = await readCookieCart();
   const nextLines = current.lines.filter(
-    (item) =>
-      !lineIds.includes(item.id || "") &&
-      !lineIds.includes(item.merchandise.id)
+    (item) => !lineIds.includes(item.id || "") && !lineIds.includes(item.merchandise.id),
   );
   return writeCookieCart(nextLines);
 }

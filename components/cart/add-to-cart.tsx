@@ -30,7 +30,11 @@ export function AddToCart({ product }: { product: Product }) {
 
   if (isService) {
     return (
-      <button type="button" disabled className={clsx(buttonClasses, "cursor-not-allowed opacity-70")}>
+      <button
+        type="button"
+        disabled
+        className={clsx(buttonClasses, "cursor-not-allowed opacity-70")}
+      >
         Serviço — contratação por agendamento
       </button>
     );
@@ -40,11 +44,7 @@ export function AddToCart({ product }: { product: Product }) {
 
   if (!availableForSale) {
     return (
-      <button
-        type="button"
-        disabled
-        className={clsx(buttonClasses, disabledClasses)}
-      >
+      <button type="button" disabled className={clsx(buttonClasses, disabledClasses)}>
         Out Of Stock
       </button>
     );

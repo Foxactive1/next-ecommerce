@@ -1,21 +1,12 @@
 "use server";
 
 import { TAGS } from "lib/constants";
-import {
-  addToCart,
-  createCart,
-  getCart,
-  removeFromCart,
-  updateCart,
-} from "lib/shopify";
+import { addToCart, createCart, getCart, removeFromCart, updateCart } from "lib/shopify";
 import { revalidateTag } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-export async function addItem(
-  _prevState: unknown,
-  selectedVariantId: string | undefined,
-) {
+export async function addItem(_prevState: unknown, selectedVariantId: string | undefined) {
   if (!selectedVariantId) {
     return "Error adding item to cart";
   }
@@ -28,10 +19,7 @@ export async function addItem(
   }
 }
 
-export async function removeItem(
-  _prevState: unknown,
-  merchandiseId: string,
-) {
+export async function removeItem(_prevState: unknown, merchandiseId: string) {
   try {
     const cart = await getCart();
 
@@ -39,9 +27,7 @@ export async function removeItem(
       return "Error fetching cart";
     }
 
-    const lineItem = cart.lines.find(
-      (line) => line.merchandise.id === merchandiseId,
-    );
+    const lineItem = cart.lines.find((line) => line.merchandise.id === merchandiseId);
 
     if (lineItem && lineItem.id) {
       await removeFromCart([lineItem.id]);
@@ -70,9 +56,7 @@ export async function updateItemQuantity(
       return "Error fetching cart";
     }
 
-    const lineItem = cart.lines.find(
-      (line) => line.merchandise.id === merchandiseId,
-    );
+    const lineItem = cart.lines.find((line) => line.merchandise.id === merchandiseId);
 
     if (lineItem && lineItem.id) {
       if (quantity <= 0) {
