@@ -47,11 +47,7 @@ export async function generateMetadata(props: {
   };
 }
 
-async function ProductDetail({
-  paramsPromise,
-}: {
-  paramsPromise: Promise<{ handle: string }>;
-}) {
+async function ProductDetail({ paramsPromise }: { paramsPromise: Promise<{ handle: string }> }) {
   const params = await paramsPromise;
   const product = await getProduct(params.handle);
 
@@ -113,9 +109,7 @@ async function ProductDetail({
   );
 }
 
-export default function ProductPage(props: {
-  params: Promise<{ handle: string }>;
-}) {
+export default function ProductPage(props: { params: Promise<{ handle: string }> }) {
   return (
     <>
       <Suspense

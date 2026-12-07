@@ -6,9 +6,10 @@ import {
   saveAuthTokens,
 } from "lib/syncroway/auth";
 
-const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL || "https://api.syncroway.com.br"
-).replace(/\/+$/, "");
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "https://api.syncroway.com.br").replace(
+  /\/+$/,
+  "",
+);
 
 export interface CheckoutOrderSummary {
   id: number;
@@ -108,7 +109,7 @@ async function apiRequest<T>(
   path: string,
   token?: string | null,
   init?: RequestInit,
-  retryOn401 = true
+  retryOn401 = true,
 ): Promise<T> {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
   const explicitToken = (token ?? "").trim();
@@ -129,7 +130,7 @@ async function apiRequest<T>(
     });
   } catch {
     throw new Error(
-      `Falha de rede ou CORS ao conectar em ${url}. Verifique se a API está online e se a origem do Next.js está em CORS_ORIGINS.`
+      `Falha de rede ou CORS ao conectar em ${url}. Verifique se a API está online e se a origem do Next.js está em CORS_ORIGINS.`,
     );
   }
 
@@ -143,9 +144,7 @@ async function apiRequest<T>(
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) {
     clearAuthTokens();
-    throw new Error(
-      data?.error || "Sessão expirada ou inválida. Faça login novamente."
-    );
+    throw new Error(data?.error || "Sessão expirada ou inválida. Faça login novamente.");
   }
   if (!res.ok) {
     throw new Error(data?.error || `Erro na API (${res.status})`);
@@ -164,7 +163,7 @@ export function submitCheckout(
     notes?: string;
     coupon_code?: string;
   },
-  token?: string | null
+  token?: string | null,
 ): Promise<CheckoutResponse> {
   return apiRequest<CheckoutResponse>("/api/checkout", token, {
     method: "POST",
@@ -175,37 +174,29 @@ export function submitCheckout(
 export function createOrderPayment(
   orderId: number | string,
   token?: string | null,
-  cpfCnpj?: string
+  cpfCnpj?: string,
 ): Promise<OrderPaymentResponse> {
   const digits = cpfCnpj ? cpfCnpj.replace(/\D/g, "") : "";
-  return apiRequest<OrderPaymentResponse>(
-    `/api/payments/orders/${orderId}`,
-    token,
-    {
-      method: "POST",
-      body: JSON.stringify(digits ? { cpf_cnpj: digits } : {}),
-    }
-  );
+  return apiRequest<OrderPaymentResponse>(`/api/payments/orders/${orderId}`, token, {
+    method: "POST",
+    body: JSON.stringify(digits ? { cpf_cnpj: digits } : {}),
+  });
 }
 
 export function getOrderPayment(
   orderId: number | string,
-  token?: string | null
+  token?: string | null,
 ): Promise<OrderPaymentResponse> {
-  return apiRequest<OrderPaymentResponse>(
-    `/api/payments/orders/${orderId}`,
-    token,
-    { method: "GET" }
-  );
+  return apiRequest<OrderPaymentResponse>(`/api/payments/orders/${orderId}`, token, {
+    method: "GET",
+  });
 }
 
 export function getOrderPix(
   orderId: number | string,
-  token?: string | null
+  token?: string | null,
 ): Promise<OrderPixResponse> {
-  return apiRequest<OrderPixResponse>(
-    `/api/payments/orders/${orderId}/pix`,
-    token,
-    { method: "GET" }
-  );
+  return apiRequest<OrderPixResponse>(`/api/payments/orders/${orderId}/pix`, token, {
+    method: "GET",
+  });
 }

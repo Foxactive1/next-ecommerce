@@ -1,6 +1,7 @@
-const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL || "https://api.syncroway.com.br"
-).replace(/\/+$/, "");
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "https://api.syncroway.com.br").replace(
+  /\/+$/,
+  "",
+);
 
 export const ACCESS_TOKEN_KEY = "access_token";
 export const REFRESH_TOKEN_KEY = "refresh_token";
@@ -81,9 +82,7 @@ async function postAuth(path: string, body: Record<string, unknown>): Promise<Au
       cache: "no-store",
     });
   } catch {
-    throw new Error(
-      `Falha de rede ou CORS ao conectar em ${url}. Verifique se a API está online.`
-    );
+    throw new Error(`Falha de rede ou CORS ao conectar em ${url}. Verifique se a API está online.`);
   }
 
   const data = await res.json().catch(() => ({}));

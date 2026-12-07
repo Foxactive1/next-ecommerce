@@ -23,11 +23,7 @@ export async function generateMetadata(props: {
   };
 }
 
-async function PageContent({
-  paramsPromise,
-}: {
-  paramsPromise: Promise<{ page: string }>;
-}) {
+async function PageContent({ paramsPromise }: { paramsPromise: Promise<{ page: string }> }) {
   const { page: handle } = await paramsPromise;
   const page = await getPage(handle);
 
@@ -39,16 +35,14 @@ async function PageContent({
     <div className="mx-auto max-w-screen-md px-4 py-12">
       <h1 className="mb-8 text-4xl font-bold">{page.title}</h1>
       <Prose className="mb-8" html={page.body} />
-      <p className="text-sm italic text-neutral-500">
+      <p className="text-sm text-neutral-500 italic">
         {`Atualizado em ${new Date(page.updatedAt).toLocaleDateString("pt-BR")}.`}
       </p>
     </div>
   );
 }
 
-export default function Page(props: {
-  params: Promise<{ page: string }>;
-}) {
+export default function Page(props: { params: Promise<{ page: string }> }) {
   return (
     <Suspense
       fallback={

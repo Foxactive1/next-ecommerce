@@ -20,12 +20,9 @@ async function CategoryResults({
   ]);
 
   const sort =
-    typeof resolvedSearchParams.sort === "string"
-      ? resolvedSearchParams.sort
-      : undefined;
+    typeof resolvedSearchParams.sort === "string" ? resolvedSearchParams.sort : undefined;
 
-  const { sortKey, reverse } =
-    sorting.find((item) => item.slug === sort) || defaultSort;
+  const { sortKey, reverse } = sorting.find((item) => item.slug === sort) || defaultSort;
 
   const products = await getCollectionProducts({
     collection: params.collection,
@@ -46,10 +43,7 @@ async function CategoryResults({
   );
 }
 
-export default function CategoryPage(props: {
-  params: RouteParams;
-  searchParams?: SearchParams;
-}) {
+export default function CategoryPage(props: { params: RouteParams; searchParams?: SearchParams }) {
   return (
     <Suspense
       fallback={
@@ -63,10 +57,7 @@ export default function CategoryPage(props: {
         </Grid>
       }
     >
-      <CategoryResults
-        paramsPromise={props.params}
-        searchParamsPromise={props.searchParams}
-      />
+      <CategoryResults paramsPromise={props.params} searchParamsPromise={props.searchParams} />
     </Suspense>
   );
 }

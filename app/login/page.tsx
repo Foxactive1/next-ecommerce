@@ -203,9 +203,7 @@ function AuthFormContent() {
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium">
-                Telefone (opcional)
-              </label>
+              <label className="mb-1 block text-sm font-medium">Telefone (opcional)</label>
               <input
                 type="tel"
                 autoComplete="tel"
@@ -226,9 +224,7 @@ function AuthFormContent() {
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full rounded-md border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-700"
               />
-              <p className="mt-1 text-xs text-neutral-500">
-                Use pelo menos 8 caracteres.
-              </p>
+              <p className="mt-1 text-xs text-neutral-500">Use pelo menos 8 caracteres.</p>
             </div>
             <button
               type="submit"
