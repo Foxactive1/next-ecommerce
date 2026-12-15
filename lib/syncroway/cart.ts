@@ -56,8 +56,10 @@ async function request<T>(path: string, token: string, init: RequestInit = {}): 
 }
 
 function normalizeLines(lines: LocalCartLine[]) {
-  const storeIds = new Set<string>();
-  const normalized = lines.map((line) => {
+  // Não inferir a loja a partir de tags do catálogo/cache do storefront.
+  // O backend resolve Product.store_id pelo product_id e valida a loja ativa,
+  // estoque e frete no próprio carrinho/checkout.
+  return lines.map((line) => {
     const productId = Number(line.merchandise.product.id);
     if (!Number.isSafeInteger(productId) || productId <= 0) {
       throw new Error("Produto inválido no carrinho: " + line.merchandise.product.title);
@@ -65,24 +67,8 @@ function normalizeLines(lines: LocalCartLine[]) {
     if (!Number.isSafeInteger(line.quantity) || line.quantity <= 0) {
       throw new Error("Quantidade inválida: " + line.merchandise.product.title);
     }
-    const storeTag = line.merchandise.product.tags?.find((tag) => tag.startsWith("store-id-"));
-    if (!storeTag) {
-      throw new Error(
-        "Não foi possível identificar a loja de " +
-          line.merchandise.product.title +
-          ". Atualize o catálogo e tente novamente.",
-      );
-    }
-    storeIds.add(storeTag.slice("store-id-".length));
     return { product_id: productId, quantity: line.quantity };
   });
-
-  if (storeIds.size > 1) {
-    throw new Error(
-      "A SyncroWay permite um estabelecimento por carrinho. Remova os produtos de outras lojas antes de continuar.",
-    );
-  }
-  return normalized;
 }
 
 async function readCart(token: string) {
