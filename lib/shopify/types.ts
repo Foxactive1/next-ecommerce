@@ -71,6 +71,9 @@ export type Page = {
 export type Product = Omit<ShopifyProduct, "variants" | "images"> & {
   variants: ProductVariant[];
   images: Image[];
+  storeName?: string;
+  categoryName?: string;
+  stock?: number;
 };
 
 export type ProductOption = {
