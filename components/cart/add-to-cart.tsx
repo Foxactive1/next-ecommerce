@@ -89,7 +89,7 @@ export function AddToCart({ product }: { product: Product }) {
         <div className="absolute left-0 ml-4">
           <PlusIcon className="h-5" />
         </div>
-        {isPending ? "Adicionando..." : "Add To Cart"}
+        {isPending ? "Adicionando..." : "Adicionar ao carrinho"}
       </button>
     </div>
   );
