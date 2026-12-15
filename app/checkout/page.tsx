@@ -4,7 +4,7 @@ import { removeItem } from "components/cart/actions";
 import { useCart } from "components/cart/cart-context";
 import Price from "components/price";
 import { getAccessToken } from "lib/syncroway/auth";
-import { BackendCart, syncCartToBackend } from "lib/syncroway/cart";
+import { syncCartToBackend, type BackendCart } from "lib/syncroway/cart";
 import {
   createOrderPayment,
   getOrderPayment,
