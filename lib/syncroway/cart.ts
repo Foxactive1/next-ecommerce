@@ -20,7 +20,20 @@ type BackendCartItem = {
   quantity: number;
 };
 
-type BackendCart = { items?: BackendCartItem[] };
+export type BackendCartStore = {
+  store_id: number;
+  store_name: string;
+  subtotal: string | number;
+  delivery_fee: string | number;
+};
+
+export type BackendCart = {
+  items?: BackendCartItem[];
+  stores?: BackendCartStore[];
+  subtotal?: string | number;
+  delivery_fee?: string | number;
+  total?: string | number;
+};
 
 async function request<T>(path: string, token: string, init: RequestInit = {}): Promise<T> {
   const response = await fetch(API_BASE + "/api" + path, {
@@ -99,7 +112,7 @@ async function addBackendItems(items: { product_id: number; quantity: number }[]
 export async function syncCartToBackend(
   lines: LocalCartLine[],
   suppliedToken?: string,
-): Promise<void> {
+): Promise<BackendCart> {
   const token = suppliedToken?.trim() || getAccessToken();
   if (!token) throw new Error("Faça login para sincronizar o carrinho com a SyncroWay.");
 
@@ -121,7 +134,7 @@ export async function syncCartToBackend(
           current.product_id === desired.product_id && current.quantity === desired.quantity,
       ),
     );
-  if (sameCart) return;
+  if (sameCart) return currentCart;
 
   await clearBackendCart(currentItems, token);
   try {
@@ -144,4 +157,6 @@ export async function syncCartToBackend(
     }
     throw error;
   }
+
+  return readCart(token);
 }
