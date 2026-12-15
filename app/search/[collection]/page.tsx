@@ -21,6 +21,7 @@ async function CategoryResults({
 
   const sort =
     typeof resolvedSearchParams.sort === "string" ? resolvedSearchParams.sort : undefined;
+  const query = typeof resolvedSearchParams.q === "string" ? resolvedSearchParams.q.trim() : "";
 
   const { sortKey, reverse } = sorting.find((item) => item.slug === sort) || defaultSort;
 
@@ -28,12 +29,17 @@ async function CategoryResults({
     collection: params.collection,
     sortKey,
     reverse,
+    query,
   });
 
   return (
     <>
       {products.length === 0 ? (
-        <p className="py-3 text-lg">No products found in this collection</p>
+        <p className="py-3 text-lg">
+          {query
+            ? `Nenhum produto encontrado para “${query}” nesta categoria.`
+            : "Nenhum produto disponível nesta categoria."}
+        </p>
       ) : (
         <Grid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           <ProductGridItems products={products} />

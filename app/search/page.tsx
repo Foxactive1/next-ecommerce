@@ -10,12 +10,17 @@ async function SearchResults({ searchParamsPromise }: { searchParamsPromise?: Se
   const resolvedSearchParams = searchParamsPromise ? await searchParamsPromise : {};
   const sort =
     typeof resolvedSearchParams.sort === "string" ? resolvedSearchParams.sort : undefined;
+  const query = typeof resolvedSearchParams.q === "string" ? resolvedSearchParams.q.trim() : "";
 
   const { sortKey, reverse } = sorting.find((item) => item.slug === sort) || defaultSort;
-  const products = await getCollectionProducts({ collection: "", sortKey, reverse });
+  const products = await getCollectionProducts({ collection: "", sortKey, reverse, query });
 
   return products.length === 0 ? (
-    <p className="py-3 text-lg">No products found</p>
+    <p className="py-3 text-lg">
+      {query
+        ? `Nenhum produto encontrado para “${query}”.`
+        : "Nenhum produto disponível no momento."}
+    </p>
   ) : (
     <Grid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
       <ProductGridItems products={products} />

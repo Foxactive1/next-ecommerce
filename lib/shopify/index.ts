@@ -155,6 +155,9 @@ function mapProduct(
     handle,
     availableForSale: available,
     title,
+    storeName: storeName || undefined,
+    categoryName: categoryName || undefined,
+    stock: Number.isFinite(stock) ? stock : 0,
     description,
     descriptionHtml: String(raw.descriptionHtml ?? raw.description_html ?? description),
     options: Array.isArray(raw.options) ? (raw.options as Product["options"]) : [],
@@ -252,7 +255,7 @@ async function fetchCategoriesMap(): Promise<{
 export async function getStores(): Promise<SyncroWayStore[]> {
   "use cache";
   cacheTag(TAGS.collections);
-  cacheLife("days");
+  cacheLife("minutes");
 
   const payload = await syncrowayFetch<unknown>("/api/stores");
   return extractList<SyncroWayStore>(payload, ["stores", "items", "results"]);
@@ -269,11 +272,13 @@ export async function getProducts({
 }): Promise<Product[]> {
   "use cache";
   cacheTag(TAGS.products);
-  cacheLife("days");
+  cacheLife("minutes");
 
   const [{ byId }, productsPayload] = await Promise.all([
     fetchCategoriesMap(),
-    syncrowayFetch<unknown>("/api/products"),
+    syncrowayFetch<unknown>(
+      query?.trim() ? `/api/products?q=${encodeURIComponent(query.trim())}` : "/api/products",
+    ),
   ]);
 
   const rawProducts = extractList<Record<string, unknown>>(productsPayload, [
@@ -314,7 +319,7 @@ export async function getProducts({
 export async function getProduct(handle: string): Promise<Product | undefined> {
   "use cache";
   cacheTag(TAGS.products);
-  cacheLife("days");
+  cacheLife("minutes");
 
   const products = await getProducts({});
   return products.find((p) => p.handle === handle || p.id === handle);
@@ -323,7 +328,7 @@ export async function getProduct(handle: string): Promise<Product | undefined> {
 export async function getProductRecommendations(productId: string): Promise<Product[]> {
   "use cache";
   cacheTag(TAGS.products);
-  cacheLife("days");
+  cacheLife("minutes");
 
   const products = await getProducts({});
   return products.filter((p) => p.id !== productId).slice(0, 4);
@@ -332,7 +337,7 @@ export async function getProductRecommendations(productId: string): Promise<Prod
 export async function getCollections(): Promise<Collection[]> {
   "use cache";
   cacheTag(TAGS.collections);
-  cacheLife("days");
+  cacheLife("minutes");
 
   const allCollection: Collection = {
     handle: "",
@@ -354,7 +359,7 @@ export async function getCollections(): Promise<Collection[]> {
 export async function getCollection(handle: string): Promise<Collection | undefined> {
   "use cache";
   cacheTag(TAGS.collections);
-  cacheLife("days");
+  cacheLife("minutes");
 
   const collections = await getCollections();
   return collections.find((c) => c.handle === handle);
@@ -364,16 +369,18 @@ export async function getCollectionProducts({
   collection,
   reverse,
   sortKey,
+  query,
 }: {
   collection: string;
   reverse?: boolean;
   sortKey?: string;
+  query?: string;
 }): Promise<Product[]> {
   "use cache";
   cacheTag(TAGS.collections, TAGS.products);
-  cacheLife("days");
+  cacheLife("minutes");
 
-  const products = await getProducts({ reverse, sortKey });
+  const products = await getProducts({ reverse, sortKey, query });
   if (!collection || collection === "") {
     return products;
   }
@@ -387,7 +394,7 @@ export async function getCollectionProducts({
 export async function getMenu(_handle: string): Promise<Menu[]> {
   "use cache";
   cacheTag(TAGS.collections);
-  cacheLife("days");
+  cacheLife("minutes");
 
   const categories = await getCollections();
   return categories
@@ -402,7 +409,7 @@ export async function getMenu(_handle: string): Promise<Menu[]> {
 export async function getServices(): Promise<Page[]> {
   "use cache";
   cacheTag(TAGS.collections);
-  cacheLife("days");
+  cacheLife("minutes");
 
   const payload = await syncrowayFetch<unknown>("/api/services");
   const rawServices = extractList<Record<string, unknown>>(payload, [
