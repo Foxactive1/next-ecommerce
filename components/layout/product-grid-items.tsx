@@ -6,7 +6,7 @@ import Link from "next/link";
 
 function ProductCard({ product }: { product: Product }) {
   const hasImage = Boolean(product.featuredImage?.url);
-  const isAvailable = product.availableForSale && (product.stock ?? 1) > 0;
+  const isAvailable = product.availableForSale && (product.stock === undefined || product.stock > 0);
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--sw-border)] bg-white shadow-[0_8px_28px_rgba(39,18,75,0.045)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(39,18,75,0.10)]">
