@@ -83,12 +83,10 @@ async function ProductDetail({ paramsPromise }: { paramsPromise: Promise<{ handl
               }
             >
               <Gallery
-                images={product.images
-                  .slice(0, 8)
-                  .map((image: Image) => ({
-                    src: image.url,
-                    altText: image.altText || product.title,
-                  }))}
+                images={product.images.slice(0, 8).map((image: Image) => ({
+                  src: image.url,
+                  altText: image.altText || product.title,
+                }))}
               />
             </Suspense>
           </div>
