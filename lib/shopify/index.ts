@@ -124,7 +124,7 @@ function mapProduct(
       ]
     : [];
 
-  const stock = Number(raw.stock ?? raw.estoque ?? 0);
+  const rawStock = raw.stock ?? raw.estoque;\n  const parsedStock = rawStock == null ? undefined : Number(rawStock);\n  const stock = parsedStock !== undefined && Number.isFinite(parsedStock) ? parsedStock : undefined;
   const available =
     kindLabel === "service"
       ? true
@@ -132,7 +132,7 @@ function mapProduct(
         ? raw.availableForSale
         : raw.stock_status === "out_of_stock"
           ? false
-          : stock > 0;
+          : stock !== undefined\n          ? stock > 0\n          : raw.stock_status === "in_stock"\n            ? true\n            : false;
 
   const storeName = raw.store_name ? String(raw.store_name) : "";
   const rawCategoryId = raw.category_id != null ? String(raw.category_id) : "";
@@ -157,7 +157,7 @@ function mapProduct(
     title,
     storeName: storeName || undefined,
     categoryName: categoryName || undefined,
-    stock: Number.isFinite(stock) ? stock : 0,
+    stock,
     description,
     descriptionHtml: String(raw.descriptionHtml ?? raw.description_html ?? description),
     options: Array.isArray(raw.options) ? (raw.options as Product["options"]) : [],
