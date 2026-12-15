@@ -276,7 +276,11 @@ export async function getProducts({
 
   const [{ byId }, productsPayload] = await Promise.all([
     fetchCategoriesMap(),
-    syncrowayFetch<unknown>("/api/products"),
+    syncrowayFetch<unknown>(
+      query?.trim()
+        ? `/api/products?q=${encodeURIComponent(query.trim())}`
+        : "/api/products",
+    ),
   ]);
 
   const rawProducts = extractList<Record<string, unknown>>(productsPayload, [
