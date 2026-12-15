@@ -8,7 +8,7 @@ export default async function HomeContent() {
     getProducts({ sortKey: "CREATED_AT", reverse: true }),
     getCollections(),
   ]);
-  const visibleCategories = categories.filter((category) => category.handle).slice(0, 8);
+  const visibleCategories = categories\n    .filter((category) => category.handle && category.kind !== "service")\n    .slice(0, 8);
   const featuredProducts = products.slice(0, 8);
 
   return (
