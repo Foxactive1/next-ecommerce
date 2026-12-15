@@ -203,6 +203,7 @@ function mapCategoryToCollection(raw: SyncroWayCategory): Collection {
     handle,
     title,
     description,
+    kind: raw.kind,
     seo: {
       title,
       description,
