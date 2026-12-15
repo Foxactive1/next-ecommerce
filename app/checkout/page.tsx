@@ -4,7 +4,7 @@ import { removeItem } from "components/cart/actions";
 import { useCart } from "components/cart/cart-context";
 import Price from "components/price";
 import { getAccessToken } from "lib/syncroway/auth";
-import { syncCartToBackend } from "lib/syncroway/cart";
+import { BackendCart, syncCartToBackend } from "lib/syncroway/cart";
 import {
   createOrderPayment,
   getOrderPayment,
@@ -35,6 +35,7 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
   const [charge, setCharge] = useState<ActiveCharge | null>(null);
+  const [backendCart, setBackendCart] = useState<BackendCart | null>(null);
 
   useEffect(() => {
     setToken(getAccessToken());
@@ -55,6 +56,27 @@ export default function CheckoutPage() {
   }, [charge]);
 
   const lines = cart?.lines ?? [];
+
+  // Mantém o resumo de frete alinhado ao carrinho persistido na API.
+  useEffect(() => {
+    const activeToken = token || getAccessToken();
+    if (!activeToken || !lines.length || charge) return;
+
+    let cancelled = false;
+    syncCartToBackend(lines, activeToken)
+      .then((quote) => {
+        if (!cancelled) setBackendCart(quote);
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Não foi possível calcular o frete.");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [token, cart, charge]);
 
   const clearLocalCart = async () => {
     startTransition(() => {
@@ -77,7 +99,8 @@ export default function CheckoutPage() {
     setSubmitting(true);
     try {
       // O carrinho do banco é a única fonte usada pelo checkout da API.
-      await syncCartToBackend(lines, activeToken);
+      const synchronizedCart = await syncCartToBackend(lines, activeToken);
+      setBackendCart(synchronizedCart);
 
       const checkout = await submitCheckout(
         {
@@ -321,15 +344,37 @@ export default function CheckoutPage() {
             </li>
           ))}
         </ul>
-        <div className="flex items-center justify-between border-t border-neutral-200 pt-4 text-base font-semibold dark:border-neutral-800">
-          <span>Total estimado</span>
+        {backendCart?.stores?.length ? (
+          <div className="space-y-2 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+            <p className="text-sm font-semibold">Entrega por estabelecimento</p>
+            {backendCart.stores.map((store) => (
+              <div key={store.store_id} className="flex items-center justify-between gap-3 text-sm">
+                <span className="text-neutral-600 dark:text-neutral-300">{store.store_name}</span>
+                <Price amount={String(store.delivery_fee)} currencyCode="BRL" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="border-t border-neutral-200 pt-4 text-xs text-neutral-500 dark:border-neutral-800">
+            {token ? "Calculando o frete configurado para a loja..." : "Entre na sua conta para consultar o frete da loja."}
+          </p>
+        )}
+        <div className="flex items-center justify-between text-sm">
+          <span>Subtotal calculado pela API</span>
           <Price
-            amount={cart?.cost.totalAmount.amount || "0.00"}
-            currencyCode={cart?.cost.totalAmount.currencyCode || "BRL"}
+            amount={String(backendCart?.subtotal ?? cart?.cost.totalAmount.amount ?? "0.00")}
+            currencyCode="BRL"
+          />
+        </div>
+        <div className="flex items-center justify-between border-t border-neutral-200 pt-4 text-base font-semibold dark:border-neutral-800">
+          <span>Total estimado com entrega</span>
+          <Price
+            amount={String(backendCart?.total ?? cart?.cost.totalAmount.amount ?? "0.00")}
+            currencyCode="BRL"
           />
         </div>
         <p className="text-xs text-neutral-500">
-          O valor final, estoque, frete e descontos são recalculados pela API SyncroWay no checkout.
+          O frete exibido vem da configuração da loja na API SyncroWay. O valor definitivo, estoque e descontos são confirmados pelo servidor ao finalizar o pedido.
         </p>
       </div>
     </div>
