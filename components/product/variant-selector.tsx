@@ -4,11 +4,7 @@ import clsx from "clsx";
 import { ProductOption, ProductVariant } from "lib/shopify/types";
 import { useRouter, useSearchParams } from "next/navigation";
 
-type Combination = {
-  id: string;
-  availableForSale: boolean;
-  [key: string]: string | boolean;
-};
+type Combination = { id: string; availableForSale: boolean; [key: string]: string | boolean };
 
 export function VariantSelector({
   options,
@@ -21,19 +17,13 @@ export function VariantSelector({
   const searchParams = useSearchParams();
   const hasNoOptionsOrJustOneOption =
     !options.length || (options.length === 1 && options[0]?.values.length === 1);
-
-  if (hasNoOptionsOrJustOneOption) {
-    return null;
-  }
+  if (hasNoOptionsOrJustOneOption) return null;
 
   const combinations: Combination[] = variants.map((variant) => ({
     id: variant.id,
     availableForSale: variant.availableForSale,
     ...variant.selectedOptions.reduce(
-      (accumulator, option) => ({
-        ...accumulator,
-        [option.name.toLowerCase()]: option.value,
-      }),
+      (accumulator, option) => ({ ...accumulator, [option.name.toLowerCase()]: option.value }),
       {},
     ),
   }));
@@ -44,58 +34,68 @@ export function VariantSelector({
     router.replace(`?${params.toString()}`, { scroll: false });
   };
 
-  return options.map((option) => (
-    <form key={option.id}>
-      <dl className="mb-8">
-        <dt className="mb-4 text-sm tracking-wide uppercase">{option.name}</dt>
-        <dd className="flex flex-wrap gap-3">
-          {option.values.map((value) => {
-            const optionNameLowerCase = option.name.toLowerCase();
-
-            // Base option params on current searchParams so we can preserve any other param state.
-            const optionParams: Record<string, string> = {};
-            searchParams.forEach((v, k) => (optionParams[k] = v));
-            optionParams[optionNameLowerCase] = value;
-
-            // Filter out invalid options and check if the option combination is available for sale.
-            const filtered = Object.entries(optionParams).filter(([key, value]) =>
-              options.find(
-                (option) => option.name.toLowerCase() === key && option.values.includes(value),
-              ),
-            );
-            const isAvailableForSale = combinations.find((combination) =>
-              filtered.every(
-                ([key, value]) => combination[key] === value && combination.availableForSale,
-              ),
-            );
-
-            // The option is active if it's in the selected options.
-            const isActive = searchParams.get(optionNameLowerCase) === value;
-
-            return (
-              <button
-                formAction={() => updateOption(optionNameLowerCase, value)}
-                key={value}
-                aria-disabled={!isAvailableForSale}
-                disabled={!isAvailableForSale}
-                title={`${option.name} ${value}${!isAvailableForSale ? " (Out of Stock)" : ""}`}
-                className={clsx(
-                  "flex min-w-[48px] items-center justify-center rounded-full border bg-neutral-100 px-2 py-1 text-sm dark:border-neutral-800 dark:bg-neutral-900",
-                  {
-                    "cursor-default ring-2 ring-blue-600": isActive,
-                    "ring-1 ring-transparent transition duration-300 ease-in-out hover:ring-blue-600":
-                      !isActive && isAvailableForSale,
-                    "relative z-10 cursor-not-allowed overflow-hidden bg-neutral-100 text-neutral-500 ring-1 ring-neutral-300 before:absolute before:inset-x-0 before:-z-10 before:h-px before:-rotate-45 before:bg-neutral-300 before:transition-transform dark:bg-neutral-900 dark:text-neutral-400 dark:ring-neutral-700 dark:before:bg-neutral-700":
-                      !isAvailableForSale,
-                  },
-                )}
-              >
-                {value}
-              </button>
-            );
-          })}
-        </dd>
-      </dl>
-    </form>
-  ));
+  return (
+    <div className="space-y-5">
+      {options.map((option) => {
+        const optionName = option.name.toLowerCase();
+        const selectedValue = searchParams.get(optionName);
+        return (
+          <fieldset key={option.id}>
+            <legend className="mb-3 flex items-center gap-2 text-sm font-semibold text-neutral-900 dark:text-white">
+              {option.name}
+              {selectedValue ? (
+                <span className="font-normal text-neutral-500">: {selectedValue}</span>
+              ) : (
+                <span className="font-normal text-neutral-400">— selecione</span>
+              )}
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {option.values.map((value) => {
+                const optionParams: Record<string, string> = {};
+                searchParams.forEach((v, k) => {
+                  optionParams[k] = v;
+                });
+                optionParams[optionName] = value;
+                const filtered = Object.entries(optionParams).filter(([key, current]) =>
+                  options.some(
+                    (candidate) =>
+                      candidate.name.toLowerCase() === key && candidate.values.includes(current),
+                  ),
+                );
+                const available = combinations.some(
+                  (combination) =>
+                    filtered.every(([key, current]) => combination[key] === current) &&
+                    combination.availableForSale,
+                );
+                const active = selectedValue === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => updateOption(optionName, value)}
+                    aria-pressed={active}
+                    disabled={!available}
+                    title={`${option.name}: ${value}${!available ? " (indisponível)" : ""}`}
+                    className={clsx(
+                      "min-h-10 rounded-xl border px-4 py-2 text-sm font-medium transition",
+                      {
+                        "border-[var(--sw-brand)] bg-[var(--sw-brand)] text-white shadow-sm":
+                          active,
+                        "border-neutral-200 bg-white text-neutral-700 hover:border-[var(--sw-brand)] hover:text-[var(--sw-brand)] dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-200":
+                          !active && available,
+                        "cursor-not-allowed border-neutral-200 bg-neutral-100 text-neutral-400 line-through opacity-60 dark:border-neutral-800 dark:bg-neutral-900":
+                          !available,
+                      },
+                    )}
+                  >
+                    {value}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        );
+      })}
+    </div>
+  );
 }

@@ -45,7 +45,7 @@ export function AddToCart({ product }: { product: Product }) {
   if (!availableForSale) {
     return (
       <button type="button" disabled className={clsx(buttonClasses, disabledClasses)}>
-        Out Of Stock
+        Produto indisponível
       </button>
     );
   }
@@ -54,14 +54,14 @@ export function AddToCart({ product }: { product: Product }) {
     return (
       <button
         type="button"
-        aria-label="Please select an option"
+        aria-label="Selecione uma opção"
         disabled
         className={clsx(buttonClasses, disabledClasses)}
       >
         <div className="absolute left-0 ml-4">
           <PlusIcon className="h-5" />
         </div>
-        Add To Cart
+        Adicionar ao carrinho
       </button>
     );
   }
@@ -80,7 +80,7 @@ export function AddToCart({ product }: { product: Product }) {
         type="button"
         onClick={handleAdd}
         disabled={isPending}
-        aria-label="Add to cart"
+        aria-label="Adicionar ao carrinho"
         className={clsx(buttonClasses, {
           "hover:opacity-90": !isPending,
           "opacity-75": isPending,
@@ -89,7 +89,7 @@ export function AddToCart({ product }: { product: Product }) {
         <div className="absolute left-0 ml-4">
           <PlusIcon className="h-5" />
         </div>
-        {isPending ? "Adicionando..." : "Add To Cart"}
+        {isPending ? "Adicionando..." : "Adicionar ao carrinho"}
       </button>
     </div>
   );

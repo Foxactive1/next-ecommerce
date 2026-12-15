@@ -38,6 +38,7 @@ export type CartItem = {
 
 export type Collection = ShopifyCollection & {
   path: string;
+  kind?: string;
 };
 
 export type Image = {
