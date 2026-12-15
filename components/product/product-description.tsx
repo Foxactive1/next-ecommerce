@@ -8,7 +8,9 @@ export function ProductDescription({ product }: { product: Product }) {
   return (
     <>
       <div className="mb-6 flex flex-col border-b pb-6 dark:border-neutral-700">
-        <h1 className="mb-2 text-3xl font-bold tracking-tight text-[var(--sw-ink)] sm:text-4xl">{product.title}</h1>
+        <h1 className="mb-2 text-3xl font-bold tracking-tight text-[var(--sw-ink)] sm:text-4xl">
+          {product.title}
+        </h1>
         <div className="mr-auto w-auto rounded-full bg-[var(--sw-brand)] px-4 py-2 text-sm font-semibold text-white">
           <Price
             amount={product.priceRange.maxVariantPrice.amount}

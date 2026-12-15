@@ -32,7 +32,7 @@ function ProductCard({ product }: { product: Product }) {
             </span>
           </div>
         )}
-        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--sw-brand)] shadow-sm">
+        <span className="absolute top-3 left-3 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold tracking-[0.12em] text-[var(--sw-brand)] uppercase shadow-sm">
           {product.categoryName || "Marketplace"}
         </span>
         {!isAvailable ? (
@@ -46,12 +46,17 @@ function ProductCard({ product }: { product: Product }) {
         <p className="mb-1 min-h-4 text-xs font-medium text-[var(--sw-muted)]">
           {product.storeName || "Loja parceira"}
         </p>
-        <Link href={`/product/${product.handle}`} className="mb-3 line-clamp-2 min-h-11 text-sm font-semibold leading-5 text-[var(--sw-ink)] hover:text-[var(--sw-brand-bright)]">
+        <Link
+          href={`/product/${product.handle}`}
+          className="mb-3 line-clamp-2 min-h-11 text-sm leading-5 font-semibold text-[var(--sw-ink)] hover:text-[var(--sw-brand-bright)]"
+        >
           {product.title}
         </Link>
         <div className="mt-auto flex items-end justify-between gap-2">
           <div>
-            <p className="mb-0.5 text-[10px] font-medium uppercase tracking-wider text-[var(--sw-muted)]">A partir de</p>
+            <p className="mb-0.5 text-[10px] font-medium tracking-wider text-[var(--sw-muted)] uppercase">
+              A partir de
+            </p>
             <Price
               amount={product.priceRange.minVariantPrice.amount}
               currencyCode={product.priceRange.minVariantPrice.currencyCode}

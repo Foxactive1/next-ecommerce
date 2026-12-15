@@ -35,7 +35,11 @@ async function CategoryResults({
   return (
     <>
       {products.length === 0 ? (
-        <p className="py-3 text-lg">{query ? `Nenhum produto encontrado para “${query}” nesta categoria.` : "Nenhum produto disponível nesta categoria."}</p>
+        <p className="py-3 text-lg">
+          {query
+            ? `Nenhum produto encontrado para “${query}” nesta categoria.`
+            : "Nenhum produto disponível nesta categoria."}
+        </p>
       ) : (
         <Grid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           <ProductGridItems products={products} />

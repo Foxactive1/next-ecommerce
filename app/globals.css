@@ -35,8 +35,7 @@ html {
 
 html body.bg-neutral-50 {
   background:
-    radial-gradient(ellipse at 50% 0, rgba(107, 53, 200, 0.055), transparent 42%),
-    #faf9fc;
+    radial-gradient(ellipse at 50% 0, rgba(107, 53, 200, 0.055), transparent 42%), #faf9fc;
   color: var(--sw-ink);
 }
 
@@ -58,7 +57,10 @@ body {
 
 a {
   text-underline-offset: 4px;
-  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    border-color 160ms ease;
 }
 
 a:hover {

@@ -277,9 +277,7 @@ export async function getProducts({
   const [{ byId }, productsPayload] = await Promise.all([
     fetchCategoriesMap(),
     syncrowayFetch<unknown>(
-      query?.trim()
-        ? `/api/products?q=${encodeURIComponent(query.trim())}`
-        : "/api/products",
+      query?.trim() ? `/api/products?q=${encodeURIComponent(query.trim())}` : "/api/products",
     ),
   ]);
 
